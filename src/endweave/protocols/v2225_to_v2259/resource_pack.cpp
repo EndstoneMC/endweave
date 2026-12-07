@@ -1,5 +1,6 @@
 #include "resource_pack.h"
 
+#include <bedrock/protocol/editor.h>
 #include <utility>
 
 namespace endweave {

@@ -2,7 +2,7 @@
 
 #include "endweave/protocol/transform.h"
 
-#include <bedrock/protocol/eas.h>
+#include <bedrock/protocol/attribute.h>
 
 namespace bp = bedrock::protocol;
 

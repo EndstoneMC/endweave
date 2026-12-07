@@ -12,9 +12,9 @@
 #include <bedrock/protocol/block.h>
 #include <bedrock/protocol/chunk.h>
 #include <bedrock/protocol/common.h>
-#include <bedrock/protocol/crafting.h>
 #include <bedrock/protocol/detail/reflect.hpp>
 #include <bedrock/protocol/enum.hpp>
+#include <bedrock/protocol/item.h>
 #include <bedrock/protocol/network.h>
 #include <bedrock/protocol/packets_fwd.hpp>
 #include <bedrock/protocol/serializer.hpp>

@@ -1,5 +1,6 @@
 #include "attributes.h"
 
+#include <bedrock/protocol/common.h>
 #include <optional>
 #include <type_traits>
 #include <utility>

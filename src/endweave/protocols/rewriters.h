@@ -12,6 +12,7 @@
 #include <bedrock/protocol/enum.hpp>
 #include <bedrock/protocol/game.h>
 #include <bedrock/protocol/inventory.h>
+#include <bedrock/protocol/level.h>
 #include <bedrock/protocol/network.h>
 #include <bedrock/protocol/pack.h>
 #include <bedrock/protocol/packets_fwd.hpp>

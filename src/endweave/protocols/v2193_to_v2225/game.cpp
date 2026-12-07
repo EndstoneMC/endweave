@@ -1,5 +1,6 @@
 #include "game.h"
 
+#include <bedrock/protocol/editor.h>
 #include <utility>
 
 namespace ew = endweave;

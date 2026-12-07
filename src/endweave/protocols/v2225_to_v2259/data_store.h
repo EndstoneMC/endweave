@@ -2,7 +2,7 @@
 
 #include "endweave/protocol/transform.h"
 
-#include <bedrock/protocol/data_store.h>
+#include <bedrock/protocol/datastore.h>
 
 namespace bp = bedrock::protocol;
 

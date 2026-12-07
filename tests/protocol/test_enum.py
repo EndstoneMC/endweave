@@ -8,6 +8,7 @@ from endweave._pipeline import Action, Translator
 OLD = 2168
 NEW = 2193
 NEWEST = 2225
+PREVIEW = 2259
 
 DISCONNECT = 5
 SET_ACTOR_DATA = 39
@@ -28,7 +29,8 @@ HEARTBEAT_SOUND_EVENT = 126
 INTERACTION_RESULT = 141  # NEWEST alone has this actor data key
 DATA_ITEM_INT = 2
 ICE_BALL_BREAK = 614  # NEWEST alone has it, at the number NEW gives Undefined
-UNDEFINED_SOUND = {NEW: 614, NEWEST: 615}
+CONVERT_TO_FROSTBITE = 614  # PREVIEW alone has it, at the number NEWEST gives ICE_BALL_BREAK
+UNDEFINED_SOUND = {NEW: 614, NEWEST: 615, PREVIEW: 620}
 
 
 def uvarint(value: int) -> bytes:
@@ -119,6 +121,16 @@ class TestActorData:
         translated = Translator(NEWEST, NEW).translate(SET_ACTOR_DATA, payload)
 
         assert translated == set_actor_data(int_entry(HEARTBEAT_SOUND_EVENT, UNDEFINED_SOUND[NEW]))
+
+    def test_keeps_a_sound_apart_from_the_one_that_took_its_number(self) -> None:
+        ice_ball_break = set_actor_data(int_entry(HEARTBEAT_SOUND_EVENT, ICE_BALL_BREAK))
+        convert_to_frostbite = set_actor_data(int_entry(HEARTBEAT_SOUND_EVENT, CONVERT_TO_FROSTBITE))
+
+        to_preview = Translator(NEWEST, PREVIEW).translate(SET_ACTOR_DATA, ice_ball_break)
+        to_newest = Translator(PREVIEW, NEWEST).translate(SET_ACTOR_DATA, convert_to_frostbite)
+
+        assert to_preview == set_actor_data(int_entry(HEARTBEAT_SOUND_EVENT, UNDEFINED_SOUND[PREVIEW]))
+        assert to_newest == set_actor_data(int_entry(HEARTBEAT_SOUND_EVENT, UNDEFINED_SOUND[NEWEST]))
 
     def test_leaves_out_a_key_the_older_version_has_no_number_for(self) -> None:
         payload = set_actor_data(int_entry(INTERACTION_RESULT, 1), int_entry(HEARTBEAT_SOUND_EVENT, ICE_BALL_BREAK))
