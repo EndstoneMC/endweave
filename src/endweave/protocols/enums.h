@@ -5,10 +5,12 @@
 #include <bedrock/protocol/actor.h>
 #include <bedrock/protocol/command.h>
 #include <bedrock/protocol/diagnostics.h>
+#include <bedrock/protocol/input.h>
 #include <bedrock/protocol/inventory.h>
 #include <bedrock/protocol/map.h>
 #include <bedrock/protocol/network.h>
 #include <bedrock/protocol/skin.h>
+#include <bedrock/protocol/sound.h>
 #include <bedrock/protocol/telemetry.h>
 #include <optional>
 
@@ -22,6 +24,16 @@ struct EnumPolicy<bp::ActorType> {
     static constexpr std::optional<bp::ActorType> apply(bp::ActorType)
     {
         return bp::ActorType::Undefined;
+    }
+};
+
+// ENDWEAVE: a playback type the destination lacks plays as a sound: the one it lacks, music played
+// alongside other music, then still leaves the music playing.
+template <>
+struct EnumPolicy<bp::AudioContentPlaybackType> {
+    static constexpr std::optional<bp::AudioContentPlaybackType> apply(bp::AudioContentPlaybackType)
+    {
+        return bp::AudioContentPlaybackType::Sound;
     }
 };
 
@@ -69,6 +81,16 @@ struct EnumPolicy<bp::DisconnectFailReason> {
     static constexpr std::optional<bp::DisconnectFailReason> apply(bp::DisconnectFailReason)
     {
         return bp::DisconnectFailReason::Unknown;
+    }
+};
+
+// ENDWEAVE: an input mode the destination lacks is reported as a gamepad: the one it lacks, a gamepad
+// played with a mouse, moves the player as a gamepad does.
+template <>
+struct EnumPolicy<bp::InputMode> {
+    static constexpr std::optional<bp::InputMode> apply(bp::InputMode)
+    {
+        return bp::InputMode::GamePad;
     }
 };
 

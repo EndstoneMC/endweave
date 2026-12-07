@@ -1,0 +1,32 @@
+{
+  "block_types": {
+    "minecraft:brittle_ice": "minecraft:frosted_ice",
+    "minecraft:calcite_double_slab": "minecraft:calcite",
+    "minecraft:calcite_pillar": "minecraft:calcite",
+    "minecraft:calcite_slab": "minecraft:diorite_slab",
+    "minecraft:calcite_stairs": "minecraft:diorite_stairs",
+    "minecraft:calcite_wall": "minecraft:diorite_wall",
+    "minecraft:chiseled_packed_ice": "minecraft:light_blue_concrete",
+    "minecraft:chiseled_soulshale": "minecraft:weathered_chiseled_copper",
+    "minecraft:packed_ice_brick_double_slab": "minecraft:light_blue_concrete",
+    "minecraft:packed_ice_brick_slab": "minecraft:light_blue_concrete_slab",
+    "minecraft:packed_ice_brick_stairs": "minecraft:light_blue_concrete_stairs",
+    "minecraft:packed_ice_brick_wall": "minecraft:prismarine_wall",
+    "minecraft:packed_ice_bricks": "minecraft:light_blue_concrete",
+    "minecraft:polished_calcite": "minecraft:polished_diorite",
+    "minecraft:polished_calcite_brick_double_slab": "minecraft:quartz_bricks",
+    "minecraft:polished_calcite_brick_slab": "minecraft:quartz_slab",
+    "minecraft:polished_calcite_brick_stairs": "minecraft:quartz_stairs",
+    "minecraft:polished_calcite_brick_wall": "minecraft:diorite_wall",
+    "minecraft:polished_calcite_bricks": "minecraft:quartz_bricks",
+    "minecraft:polished_calcite_double_slab": "minecraft:polished_diorite",
+    "minecraft:polished_calcite_slab": "minecraft:polished_diorite_slab",
+    "minecraft:polished_calcite_stairs": "minecraft:polished_diorite_stairs",
+    "minecraft:polished_calcite_wall": "minecraft:diorite_wall",
+    "minecraft:snow_brick_double_slab": "minecraft:snow",
+    "minecraft:snow_brick_slab": "minecraft:white_concrete_slab",
+    "minecraft:snow_brick_stairs": "minecraft:white_concrete_stairs",
+    "minecraft:snow_brick_wall": "minecraft:diorite_wall",
+    "minecraft:snow_bricks": "minecraft:snow"
+  }
+}

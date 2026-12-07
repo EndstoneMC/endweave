@@ -17,6 +17,7 @@ from endweave._pipeline import (
 OLD = 2168
 NEW = 2193
 NEWEST = 2225
+PREVIEW = 2259  # 26.70, a preview as this is written
 ALIAS = 2169  # 26.45, which puts every modelled packet on the wire exactly as OLD does
 UNSUPPORTED = 975  # a registered protocol the engine has no tables for
 
@@ -26,6 +27,11 @@ ANIMATE = 44
 COMMAND_REQUEST = 77
 SET_PLAYER_FURNACE_OPTIONS = 351  # OLD has no such packet, so NEW towards OLD drops it
 SET_PASSENGER_OF_BLOCK = 357  # NEWEST alone has it
+RESOURCE_PACK_STACK = 7
+NETWORK_SETTINGS = 143
+ADD_VOLUME_ENTITY = 166  # PREVIEW no longer has it
+CLIENTBOUND_DATA_STORE = 330
+VIRTUAL_CONTAINER_OPEN = 366  # PREVIEW alone has it
 LOGIN = 1  # unchanged between the two, so neither table names it
 
 # Payloads of zeroes that both ends read as a whole packet.
@@ -37,6 +43,17 @@ CRITICAL_HIT = b"\x04\x07\x00\x00\x00\x00\x00"
 MAINHAND = b"\x00"
 OFFHAND = b"\x01"
 
+# Compression past 1 byte with zlib and no throttle; PREVIEW adds the SCTP recovery profile.
+NETWORK_SETTINGS_PAYLOAD = b"\x01\x00\x00\x00\x00\x00" + bytes(4)
+DEFAULT_PROFILE = b"\x00"
+FAST_PROFILE = b"\x01"
+
+# A stack of no packs on 1.26.60 with no experiments, ahead of the editor packs it includes.
+EMPTY_PACK_STACK = b"\x00\x00\x071.26.60" + bytes(5)
+NO_EDITOR_PACKS = b"\x00"
+CORE_EDITOR_PACKS = b"\x01"
+ANNOTATION_EDITOR_PACKS = b"\x02"
+
 # An empty command from a player, on the version a client names for its newest.
 LATEST_COMMAND = b"\x00\x06player" + bytes(16) + b"\x00" + bytes(8) + b"\x00\x06latest"
 
@@ -46,7 +63,7 @@ class TestVersions:
         versions = supported_versions()
 
         assert versions == sorted(versions)
-        assert {OLD, NEW} <= set(versions)
+        assert {OLD, NEW, NEWEST, PREVIEW} <= set(versions)
 
 
 class TestPacketNames:
@@ -69,6 +86,7 @@ class TestTranslatorLookup:
 
     def test_reads_one_past_a_known_version_as_it(self) -> None:
         assert Translator(NEWEST + 1, NEW).from_version == NEWEST
+        assert Translator(PREVIEW + 1, NEWEST).from_version == PREVIEW
         assert Translator(NEW, ALIAS + 1).to_version == OLD
 
     def test_refuses_two_past_a_known_version(self) -> None:
@@ -151,6 +169,46 @@ class TestNewestHop:
         assert Translator(NEWEST, NEW).translate(COMMAND_REQUEST, LATEST_COMMAND) is not None
         assert Translator(NEWEST, OLD).translate(COMMAND_REQUEST, LATEST_COMMAND) is not None
 
-    @pytest.mark.parametrize("source, target", list(itertools.permutations((OLD, NEW, NEWEST), 2)))
+    @pytest.mark.parametrize("source, target", list(itertools.permutations((OLD, NEW, NEWEST, PREVIEW), 2)))
     def test_keeps_a_command_on_the_latest_version_latest(self, source: int, target: int) -> None:
         assert Translator(source, target).translate(COMMAND_REQUEST, LATEST_COMMAND) == LATEST_COMMAND
+
+
+class TestPreviewHop:
+    def test_carries_the_oldest_version_across_every_hop(self) -> None:
+        assert (Translator(OLD, PREVIEW).from_version, Translator(OLD, PREVIEW).to_version) == (OLD, PREVIEW)
+        assert Translator(PREVIEW, ALIAS).to_version == OLD
+
+    def test_drops_a_packet_only_the_preview_has(self) -> None:
+        assert Translator(PREVIEW, NEWEST).actions[VIRTUAL_CONTAINER_OPEN] is Action.CANCEL
+        assert Translator(PREVIEW, OLD).actions[VIRTUAL_CONTAINER_OPEN] is Action.CANCEL
+
+    def test_drops_a_packet_the_preview_no_longer_has(self) -> None:
+        assert Translator(NEWEST, PREVIEW).actions[ADD_VOLUME_ENTITY] is Action.CANCEL
+        assert Translator(OLD, PREVIEW).actions[ADD_VOLUME_ENTITY] is Action.CANCEL
+
+    def test_leaves_the_recovery_profile_to_the_client(self) -> None:
+        translated = Translator(NEWEST, PREVIEW).translate(NETWORK_SETTINGS, NETWORK_SETTINGS_PAYLOAD)
+
+        assert translated == NETWORK_SETTINGS_PAYLOAD + DEFAULT_PROFILE
+
+    def test_drops_the_recovery_profile_for_a_version_that_has_none(self) -> None:
+        translated = Translator(PREVIEW, NEWEST).translate(NETWORK_SETTINGS, NETWORK_SETTINGS_PAYLOAD + FAST_PROFILE)
+
+        assert translated == NETWORK_SETTINGS_PAYLOAD
+
+    @pytest.mark.parametrize(("source", "target"), [(NEWEST, PREVIEW), (PREVIEW, NEWEST)])
+    def test_drops_a_data_store_the_other_version_names_differently(self, source: int, target: int) -> None:
+        assert Translator(source, target).translate(CLIENTBOUND_DATA_STORE, b"\x00") is None
+
+    @pytest.mark.parametrize("editor_packs", [NO_EDITOR_PACKS, CORE_EDITOR_PACKS])
+    def test_carries_the_core_editor_packs_both_ways(self, editor_packs: bytes) -> None:
+        up = Translator(NEWEST, PREVIEW).translate(RESOURCE_PACK_STACK, EMPTY_PACK_STACK + editor_packs)
+
+        assert up == EMPTY_PACK_STACK + editor_packs
+        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, up) == EMPTY_PACK_STACK + editor_packs
+
+    def test_leaves_out_the_annotation_packs_for_a_version_without_them(self) -> None:
+        payload = EMPTY_PACK_STACK + ANNOTATION_EDITOR_PACKS
+
+        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, payload) == EMPTY_PACK_STACK + NO_EDITOR_PACKS

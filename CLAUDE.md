@@ -58,8 +58,8 @@ Per packet, `EndweavePlugin._translate` looks the id up in the translator's `act
   name, with the Minecraft versions each covers. `/endweave list` and `block-versions` read it, and
   the README table mirrors it.
 - `protocol/version.h` `ProtocolVersions::SUPPORTED_VERSIONS` is what the engine translates: 2168,
-  2193 and 2225, a sorted line that `step(from, to)` routes along one hop at a time, so there is no path
-  search. `WIRE_IDENTICAL` routes 2169 (26.45) as 2168, and `handler.h` static-asserts that
+  2193, 2225 and 2259, a sorted line that `step(from, to)` routes along one hop at a time, so there
+  is no path search. `WIRE_IDENTICAL` routes 2169 (26.45) as 2168, and `handler.h` static-asserts that
   claim against the schema, so a version that stops being identical fails the build.
 - `getProtocolVersion` also routes a number one past a listed one as that one, unchecked, since
   Bedrock adds one for a release after its last preview (2192 to 2193 for 26.50) or for a hotfix,
@@ -362,7 +362,8 @@ same way, so a hop is stated as readable rules and the ids follow from them.
   fences, panes, bars and tripwire). `protocols/v2193_to_v2225/connection_data.h` has
   `ChorusPlantConnectionHandler` and `FireConnectionHandler` (BDS's two
   `FunctionConnectionCallback`s) and `RedstoneConnectionHandler` (BDS's `RedStoneWireBlock`,
-  `redstone_*`).
+  `redstone_*`). `v2225_to_v2259` has none yet, so the repeater's `locked` and the scaffolding's
+  `bottom` that 2259 adds are sent at their defaults.
 - **`BlockConnectionStorage` keeps the blocks a client was sent**, by sub-chunk, as the client has
   them, for a translator whose chain adds connection states; other translators keep nothing. Each
   pipeline `Translator` owns one, and `handle` passes it to the rewriters that take it. Chunk packets
@@ -492,8 +493,9 @@ that changes shape. That header also holds the `ew::transform_to` / `ew::transfo
   the flag and the transform returns immediately; whatever it wrote is never read. `chain` stops at
   the hop that cancelled, `handle` skips the encode, and `translate` returns `None`. A refusal is a
   deliberate drop, not an error. The live cases are an inventory action or container type the other
-  version has no name for, and a `ServerboundPackSettingChangePacket` whose 2193 value is a list of
-  strings, which 2168 has no arm for.
+  version has no name for, a `ServerboundPackSettingChangePacket` whose 2193 value is a list of
+  strings, which 2168 has no arm for, and the data store packets between 2225 and 2259, which name
+  a variable where the other names a store, a property and a path.
   @see ViaVersion `PacketWrapper#cancel`.
 - **Most pairs write themselves.** Where both types have the same `struct_name` and every member of
   the destination is filled by a same-named member of the source, `memberwise_complete_v` holds and

@@ -21,6 +21,7 @@ from endweave.protocol.version import (
     v26_20,
     v26_30,
     v26_50,
+    v26_70,
 )
 
 UNREGISTERED_VERSION = max(get_protocols()).version + 1
@@ -183,7 +184,7 @@ def test_get_by_name_resolves_the_registered_name() -> None:
     assert get_by_name("26.20") is v26_20
 
 
-@pytest.mark.parametrize("name", ["1.26.2", "1.26.0-1.26.3", "1.26.50-1.26.52", "1.26.52", "1.26.50.27"])
+@pytest.mark.parametrize("name", ["1.26.2", "1.26.0-1.26.3", "1.26.50-1.26.52", "1.26.52", "1.26.66", "1.26.50.27"])
 def test_get_by_name_reads_the_legacy_form(name: str) -> None:
     """Clients and older Endstone releases still report 26 and later as 1.26."""
     assert get_by_name(name) is get_by_name(name[2:])
@@ -193,6 +194,10 @@ def test_get_by_name_reads_the_legacy_form(name: str) -> None:
 @pytest.mark.parametrize("name", ["26.50.27", "1.26.50.27"])
 def test_get_by_name_drops_a_preview_build_number(name: str) -> None:
     assert get_by_name(name) is v26_50
+
+
+def test_get_by_name_reads_a_preview_of_a_release_with_a_number_of_its_own() -> None:
+    assert get_by_name("1.26.70.26") is v26_70
 
 
 def test_get_by_name_prefers_a_registered_preview_name(isolated_registry: None) -> None:

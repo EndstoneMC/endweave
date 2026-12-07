@@ -1,0 +1,15 @@
+#pragma once
+
+#include "actor.h"
+#include "attributes.h"
+#include "command.h"
+#include "data_store.h"
+#include "endweave/protocol/transform.h"
+#include "mappings.h"
+#include "movement.h"
+#include "network.h"
+#include "presence.h"
+#include "resource_pack.h"
+#include "sound.h"
+#include "structure.h"
+#include "text.h"
