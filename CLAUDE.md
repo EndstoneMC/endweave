@@ -362,8 +362,9 @@ same way, so a hop is stated as readable rules and the ids follow from them.
   fences, panes, bars and tripwire). `protocols/v2193_to_v2225/connection_data.h` has
   `ChorusPlantConnectionHandler` and `FireConnectionHandler` (BDS's two
   `FunctionConnectionCallback`s) and `RedstoneConnectionHandler` (BDS's `RedStoneWireBlock`,
-  `redstone_*`). `v2225_to_v2259` has none yet, so the repeater's `locked` and the scaffolding's
-  `bottom` that 2259 adds are sent at their defaults.
+  `redstone_*`). `protocols/v2225_to_v2259/connection_data.h` has `RepeaterConnectionHandler`
+  (BDS's `RepeaterBlock::isLocked`, a repeater's `locked`); the scaffolding's `bottom` that 2259
+  adds is still sent at its default.
 - **`BlockConnectionStorage` keeps the blocks a client was sent**, by sub-chunk, as the client has
   them, for a translator whose chain adds connection states; other translators keep nothing. Each
   pipeline `Translator` owns one, and `handle` passes it to the rewriters that take it. Chunk packets

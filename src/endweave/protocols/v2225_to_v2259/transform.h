@@ -3,6 +3,7 @@
 #include "actor.h"
 #include "attributes.h"
 #include "command.h"
+#include "connection_data.h"
 #include "data_store.h"
 #include "endweave/protocol/transform.h"
 #include "mappings.h"

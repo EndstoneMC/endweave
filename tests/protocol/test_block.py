@@ -12,6 +12,7 @@ from endweave._pipeline import Action, TranslationError, Translator
 OLD = 2168
 NEW = 2193
 NEWEST = 2225
+PREVIEW = 2259
 
 UPDATE_BLOCK = 21
 LEVEL_EVENT = 25
@@ -71,6 +72,20 @@ CHORUS_PLANT = {"down": 869150687, "up down": 4274678426}
 CHORUS_FLOWER = 1448507239
 END_STONE = 3041101143
 OAK_PLANKS = 1921718966
+# minecraft:unpowered_repeater and minecraft:powered_repeater at delay 0, by direction, the same from OLD to
+# NEWEST, and at PREVIEW by direction and whether it is locked.
+REPEATER_NEWEST = {"south": 669018815, "east": 1251242258}
+REPEATER = {
+    ("south", False): 3866289516,
+    ("south", True): 1466236357,
+    ("east", False): 3085208919,
+    ("east", True): 45067472,
+}
+POWERED_REPEATER_NEWEST = {"south": 1435483390, "west": 1442205399, "north": 2672127236, "east": 3998651489}
+POWERED_REPEATER = {("south", True): 548148520, ("east", False): 283204028}
+# minecraft:powered_comparator and minecraft:unpowered_comparator by direction, the same from OLD to PREVIEW.
+POWERED_COMPARATOR = {"south": 589931555, "west": 3842754390, "north": 975992105}
+UNPOWERED_COMPARATOR = {"east": 2406345039}
 
 DESTROY_BLOCK = 2001
 START_BLOCK_CRACKING = 3600
@@ -163,10 +178,26 @@ def read_sub_chunk(data: bytes) -> dict[tuple[int, int, int], int]:
     return blocks
 
 
-def level_chunk(serialized: bytes, count: int = 1, request_limit: int | None = None, dimension: int = 0) -> bytes:
+def level_chunk(
+    serialized: bytes,
+    count: int = 1,
+    request_limit: int | None = None,
+    dimension: int = 0,
+    biome_update: bool | None = None,
+) -> bytes:
+    """A LevelChunkPacket; `biome_update` is NEWEST's flag, which the older versions lack."""
     limit = b"\x00" if request_limit is None else b"\x01" + varint(request_limit)
+    flag = b"" if biome_update is None else bytes([biome_update])
     return (
-        varint(2) + varint(3) + varint(dimension) + uvarint(count) + limit + b"\x00" + uvarint(0) + string(serialized)
+        varint(2)
+        + varint(3)
+        + varint(dimension)
+        + uvarint(count)
+        + limit
+        + b"\x00"
+        + uvarint(0)
+        + string(serialized)
+        + flag
     )
 
 
@@ -333,7 +364,10 @@ class TestChunkPalettes:
 def translate_chunk(
     blocks: dict[tuple[int, int, int], int], source: int = OLD, target: int = NEW
 ) -> dict[tuple[int, int, int], int]:
-    payload = Translator(source, target).translate(FULL_CHUNK_DATA, level_chunk(placed_sub_chunk(blocks)))
+    biome_update = False if source >= NEWEST else None
+    payload = Translator(source, target).translate(
+        FULL_CHUNK_DATA, level_chunk(placed_sub_chunk(blocks), biome_update=biome_update)
+    )
     size, pos = read_uvarint(payload, len(level_chunk(b"")) - 1)
     return read_sub_chunk(payload[pos : pos + size])
 
@@ -446,6 +480,56 @@ class TestNewestConnections:
         assert blocks[5, 1, 4] == REDSTONE_WIRE["side", "none", "side", "none"]
 
 
+class TestRepeaterLocks:
+    @pytest.mark.parametrize(
+        ("direction", "pos", "diode"),
+        [
+            pytest.param("south", (6, 0, 5), POWERED_REPEATER_NEWEST["east"], id="repeater east"),
+            pytest.param("south", (4, 0, 5), POWERED_COMPARATOR["west"], id="comparator west"),
+            pytest.param("east", (5, 0, 6), POWERED_COMPARATOR["south"], id="comparator south"),
+            pytest.param("east", (5, 0, 4), POWERED_REPEATER_NEWEST["north"], id="repeater north"),
+        ],
+    )
+    def test_locks_a_repeater_a_powered_diode_beside_it_outputs_into(
+        self, direction: str, pos: tuple[int, int, int], diode: int
+    ) -> None:
+        blocks = translate_chunk({(5, 0, 5): REPEATER_NEWEST[direction], pos: diode}, NEWEST, PREVIEW)
+
+        assert blocks[5, 0, 5] == REPEATER[direction, True]
+
+    @pytest.mark.parametrize(
+        ("pos", "block"),
+        [
+            pytest.param((6, 0, 5), REPEATER_NEWEST["east"], id="unpowered repeater"),
+            pytest.param((6, 0, 5), UNPOWERED_COMPARATOR["east"], id="unpowered comparator"),
+            pytest.param((6, 0, 5), POWERED_REPEATER_NEWEST["west"], id="facing away"),
+            pytest.param((6, 0, 5), POWERED_REPEATER_NEWEST["south"], id="facing along"),
+            pytest.param((5, 0, 6), POWERED_REPEATER_NEWEST["south"], id="behind"),
+            pytest.param((5, 0, 4), POWERED_COMPARATOR["north"], id="in front"),
+            pytest.param((6, 0, 5), REDSTONE_WIRE_NEW, id="redstone wire"),
+            pytest.param((6, 0, 5), STONE, id="stone"),
+        ],
+    )
+    def test_leaves_a_repeater_unlocked(self, pos: tuple[int, int, int], block: int) -> None:
+        blocks = translate_chunk({(5, 0, 5): REPEATER_NEWEST["south"], pos: block}, NEWEST, PREVIEW)
+
+        assert blocks[5, 0, 5] == REPEATER["south", False]
+
+    def test_leaves_the_diode_that_locks_a_repeater_unlocked(self) -> None:
+        blocks = translate_chunk(
+            {(5, 0, 5): REPEATER_NEWEST["south"], (6, 0, 5): POWERED_REPEATER_NEWEST["east"]}, NEWEST, PREVIEW
+        )
+
+        assert blocks[6, 0, 5] == POWERED_REPEATER["east", False]
+
+    def test_locks_a_repeater_through_every_hop(self) -> None:
+        blocks = translate_chunk(
+            {(5, 0, 5): REPEATER_NEWEST["south"], (4, 0, 5): POWERED_COMPARATOR["west"]}, OLD, PREVIEW
+        )
+
+        assert blocks[5, 0, 5] == REPEATER["south", True]
+
+
 class TestSentBlocks:
     def test_joins_a_fence_to_a_block_sent_in_an_earlier_packet(self) -> None:
         translator = Translator(OLD, NEW)
@@ -464,6 +548,15 @@ class TestSentBlocks:
         payload = translator.translate(UPDATE_BLOCK, update_block(OAK_FENCE_OLD, (38, 0, 53)))
 
         assert payload == update_block(OAK_FENCE["west"], (38, 0, 53))
+
+    def test_keeps_a_repeater_locked_as_it_powers_on(self) -> None:
+        translator = Translator(NEWEST, PREVIEW)
+        blocks = placed_sub_chunk({(5, 0, 5): REPEATER_NEWEST["south"], (4, 0, 5): POWERED_COMPARATOR["west"]})
+        translator.translate(FULL_CHUNK_DATA, level_chunk(blocks, biome_update=False))
+
+        payload = translator.translate(UPDATE_BLOCK, update_block(POWERED_REPEATER_NEWEST["south"], (37, 0, 53)))
+
+        assert payload == update_block(POWERED_REPEATER["south", True], (37, 0, 53))
 
     def test_joins_fences_placed_together(self) -> None:
         translator = Translator(OLD, NEW)
@@ -515,6 +608,29 @@ class TestNeighborUpdates:
         assert payload == update_block(REDSTONE_WIRE["side", "none", "side", "none"], (37, 1, 52))
         assert translator.take_scheduled_packets() == [
             (UPDATE_BLOCK, update_block(REDSTONE_WIRE["up", "none", "side", "none"], (37, 0, 53)))
+        ]
+
+    def test_defers_the_repeater_a_diode_beside_it_locks_on_powering_on(self) -> None:
+        translator = Translator(NEWEST, PREVIEW)
+        blocks = placed_sub_chunk({(5, 0, 5): REPEATER_NEWEST["south"], (6, 0, 5): REPEATER_NEWEST["east"]})
+        translator.translate(FULL_CHUNK_DATA, level_chunk(blocks, biome_update=False))
+
+        payload = translator.translate(UPDATE_BLOCK, update_block(POWERED_REPEATER_NEWEST["east"], (38, 0, 53)))
+
+        assert payload == update_block(POWERED_REPEATER["east", False], (38, 0, 53))
+        assert translator.take_scheduled_packets() == [
+            (UPDATE_BLOCK, update_block(REPEATER["south", True], (37, 0, 53)))
+        ]
+
+    def test_defers_the_repeater_a_diode_beside_it_unlocks_on_powering_off(self) -> None:
+        translator = Translator(NEWEST, PREVIEW)
+        blocks = placed_sub_chunk({(5, 0, 5): REPEATER_NEWEST["south"], (6, 0, 5): POWERED_REPEATER_NEWEST["east"]})
+        translator.translate(FULL_CHUNK_DATA, level_chunk(blocks, biome_update=False))
+
+        translator.translate(UPDATE_BLOCK, update_block(REPEATER_NEWEST["east"], (38, 0, 53)))
+
+        assert translator.take_scheduled_packets() == [
+            (UPDATE_BLOCK, update_block(REPEATER["south", False], (37, 0, 53)))
         ]
 
     def test_defers_a_block_once(self) -> None:
