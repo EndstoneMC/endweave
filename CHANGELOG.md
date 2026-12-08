@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Added
 - Clients on the 26.70 preview can join servers on 26.40-26.66, and the other way round.
 
@@ -207,7 +209,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Protocol chaining support for future multi-version translation
 - CI/CD with GitHub Actions
 
-[Unreleased]: https://github.com/EndstoneMC/endweave/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/EndstoneMC/endweave/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/EndstoneMC/endweave/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/EndstoneMC/endweave/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/EndstoneMC/endweave/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/EndstoneMC/endweave/compare/v0.6.0...v0.6.1
