@@ -303,12 +303,12 @@ same way, so a hop is stated as readable rules and the ids follow from them.
   as BDS does.
 - **`data/` holds each version's block data, committed**, laid out as ViaVersion's Mappings repo
   lays out its own. `data/v<protocol>.json` is the fields endweave reads from one version's
-  bedrock-dumper `block_types.json` and `block_palette.json`, one entry per line, sorted, each state
-  a JSON value (bool for a `ByteTag`, number for an `IntTag`, string for a `StringTag`) and each
-  field left out at its default, then the item names from its `items.json`, each biome's name and
-  id from its `biomes.json`, the actor identifiers from its `entity_identifiers.json`, and the aux
-  values `creative_items.json` gives each item whose aux value names a potion.
-  `uv run tools/import_bedrock_data.py <bedrock-data-<version>> <protocol>`
+  bedrock-data `blocks/`, each block type and each of its permutations, one entry per line, sorted,
+  each state a JSON value (bool for a `ByteTag`, number for an `IntTag`, string for a `StringTag`)
+  and each field left out at its default, then the item names from its `items/`, each biome's name
+  and id from its `biomes/`, the actor identifiers from its `entities/`, and the aux values
+  `creative_items.json` gives each item whose aux value names a potion.
+  `uv run tools/import_bedrock_data.py <bedrock-data> <protocol>`
   writes it. Import from bedrock-data dumped with every experiment on, since a server may run any of
   them. `data/fallbacks/v<from>_to_v<to>.json` is written by hand: `block_types` names the fallback
   for each block type the `to` version lacks, `biomes` for each biome, `entities` for each actor
