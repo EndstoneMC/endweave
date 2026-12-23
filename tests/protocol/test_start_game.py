@@ -10,6 +10,7 @@ from endweave._pipeline import Action, Translator
 OLD = 2168
 NEW = 2193
 NEWEST = 2225
+PREVIEW = 2259
 
 RESOURCE_PACK_STACK = 7
 START_GAME = 11
@@ -34,6 +35,7 @@ WOOL_STAIRS = "minecraft:white_wool_stairs"  # OLD has it behind y_2026_drop_3
 CUSTOM = "test:block"  # in no vanilla palette, as an add-on block is
 
 DROP_3 = ("y_2026_drop_3", True)  # NEW ships it as base game, OLD gates it behind this
+DROP_4 = ("y_2026_drop_4", True)  # PREVIEW ships it as base game, NEWEST gates it behind this
 GAMETEST = ("gametest", True)
 
 
@@ -61,8 +63,8 @@ DROP_3_ON = experiments(DROP_3, ever_toggled=True)
 
 
 def start_game(*blocks: str, settings: bytes = NONE, version: int = NEW) -> bytes:
-    # NEWEST writes its editor level migration version ahead of the day-cycle time.
-    migration = b"\x00" if version == NEWEST else b""
+    # NEWEST on writes its editor level migration version ahead of the day-cycle time.
+    migration = b"\x00" if version >= NEWEST else b""
     properties = uvarint(len(blocks)) + b"".join(string(name) + EMPTY_COMPOUND for name in blocks)
     return SETTINGS_HEAD + migration + SETTINGS_TAIL + settings + BEFORE_BLOCKS + properties + AFTER_BLOCKS
 
@@ -105,6 +107,16 @@ class TestExperiments:
         translated = Translator(NEWEST, OLD).translate(START_GAME, start_game(version=NEWEST))
 
         assert translated == start_game(settings=DROP_3_ON, version=OLD)
+
+    def test_turns_on_drop_4_for_a_client_that_gates_it(self) -> None:
+        translated = Translator(PREVIEW, NEWEST).translate(START_GAME, start_game(version=PREVIEW))
+
+        assert translated == start_game(settings=experiments(DROP_4, ever_toggled=True), version=NEWEST)
+
+    def test_turns_on_the_experiments_of_every_hop(self) -> None:
+        translated = Translator(PREVIEW, OLD).translate(START_GAME, start_game(version=PREVIEW))
+
+        assert translated == start_game(settings=experiments(DROP_3, DROP_4, ever_toggled=True), version=OLD)
 
     def test_leaves_the_experiments_alone_for_a_newer_client(self) -> None:
         payload = start_game(settings=experiments(GAMETEST, ever_toggled=True), version=OLD)

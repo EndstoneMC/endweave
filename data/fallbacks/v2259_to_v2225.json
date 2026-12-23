@@ -28,5 +28,8 @@
     "minecraft:snow_brick_stairs": "minecraft:white_concrete_stairs",
     "minecraft:snow_brick_wall": "minecraft:diorite_wall",
     "minecraft:snow_bricks": "minecraft:snow"
-  }
+  },
+  "experiments": [
+    "y_2026_drop_4"
+  ]
 }
