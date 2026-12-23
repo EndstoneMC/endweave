@@ -463,6 +463,8 @@ actor definitions built into its version, so a type its version lacks is shown a
   `SyncActorProperty` rewriter cancels its property definitions, and the `LevelSoundEvent` rewriter
   plays its sounds as the fallback's. ViaBackwards' name tag is left out: Bedrock's is the actor's
   custom name, which the server owns.
+- **A thrown item's sounds are the projectile's own at 2259** (`rewriter/sound.h`). Toward an older
+  client its throw is the player's again, and its landing the event that client has for it breaking.
 
 ## Mob effects
 

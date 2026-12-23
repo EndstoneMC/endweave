@@ -5,6 +5,7 @@
 #include "endweave/protocol/mapping.h"
 #include "endweave/protocol/rewrite.h"
 #include "endweave/rewriter/dimension.h"
+#include "endweave/rewriter/sound.h"
 
 #include <algorithm>
 #include <array>
@@ -499,6 +500,7 @@ template <int From, int To>
 struct Rewriter<From, To, static_cast<int>(bp::MinecraftPacketIds::LevelSoundEvent)> {
     static void rewrite(bp::LevelSoundEventPacket_<From> &packet)
     {
+        ProjectileSoundRewriter<From, To>::rewrite(packet);
         if constexpr (MappingData<From, To>::mapsEntities()) {
             // ENDWEAVE: a sound of an actor type the client lacks plays as its fallback's.
             if (const auto name = MappingData<From, To>::getNewEntityName(packet.actor_identifier);

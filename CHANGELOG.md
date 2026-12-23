@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - 26.60-26.66 clients on a 26.70 server see ice balls, icicles and ice crystals as they are.
 
+### Fixed
+- Fixed 26.40-26.66 clients on a 26.70 server hearing nothing when an item is thrown or a potion breaks.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added
