@@ -50,6 +50,8 @@ FAST_PROFILE = b"\x01"
 
 # A stack of no packs on 1.26.60 with no experiments, ahead of the editor packs it includes.
 EMPTY_PACK_STACK = b"\x00\x00\x071.26.60" + bytes(5)
+# The same stack with y_2026_drop_4 on, as NEWEST is told of it by PREVIEW.
+DROP_4_STACK = b"\x00\x00\x071.26.60\x01\x00\x00\x00\x0dy_2026_drop_4\x01\x01"
 NO_EDITOR_PACKS = b"\x00"
 CORE_EDITOR_PACKS = b"\x01"
 ANNOTATION_EDITOR_PACKS = b"\x02"
@@ -206,9 +208,9 @@ class TestPreviewHop:
         up = Translator(NEWEST, PREVIEW).translate(RESOURCE_PACK_STACK, EMPTY_PACK_STACK + editor_packs)
 
         assert up == EMPTY_PACK_STACK + editor_packs
-        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, up) == EMPTY_PACK_STACK + editor_packs
+        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, up) == DROP_4_STACK + editor_packs
 
     def test_leaves_out_the_annotation_packs_for_a_version_without_them(self) -> None:
         payload = EMPTY_PACK_STACK + ANNOTATION_EDITOR_PACKS
 
-        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, payload) == EMPTY_PACK_STACK + NO_EDITOR_PACKS
+        assert Translator(PREVIEW, NEWEST).translate(RESOURCE_PACK_STACK, payload) == DROP_4_STACK + NO_EDITOR_PACKS

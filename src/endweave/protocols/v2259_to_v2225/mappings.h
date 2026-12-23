@@ -201,6 +201,9 @@ struct Mappings<2259, 2225> {
         "minecraft:snow_brick_wall",
         "minecraft:snow_bricks",
     }};
+    static constexpr std::array<std::string_view, 1> experiments = {{
+        "y_2026_drop_4",
+    }};
 };
 
 } // namespace endweave
